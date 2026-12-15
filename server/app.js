@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 
 import authRoutes from "./src/routes/auth.routes.js";
@@ -10,19 +11,14 @@ dotenv.config();
 
 const app = express();
 
-// Allowed frontend origins
-const allowedOrigins = [process.env.CLIENT_URL].filter(Boolean);
+const allowedOrigins = (process.env.CLIENT_URLS || process.env.CLIENT_URL || "")
+  .split(",")
+  .map((item) => item.trim())
+  .filter(Boolean);
 
-// CORS configuration
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow requests without an Origin header
-    // (e.g. Postman, server-to-server requests)
-    if (!origin) {
-      return callback(null, true);
-    }
-
-    if (allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
 
@@ -40,14 +36,15 @@ const corsOptions = {
 
 // Middlewares
 app.use(cors(corsOptions));
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/notes", noteRoutes);
 
+// Error handler must be last
 app.use(errorHandler);
 
 export default app;

@@ -2,31 +2,35 @@ import jwt from "jsonwebtoken";
 
 const protect = (req, res, next) => {
   try {
-    // 1. Get token from Authorization header
     const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!authHeader?.startsWith("Bearer ")) {
       return res.status(401).json({
         success: false,
         message: "Authentication required",
       });
     }
 
-    // 2. Extract token
     const token = authHeader.split(" ")[1];
 
-    // 3. Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
 
-    // 4. Attach user ID to request
-    req.userId = decoded.id;
+    if (!decoded.sub) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid access token",
+      });
+    }
 
-    // 5. Allow request to continue
+    req.userId = decoded.sub;
+
     next();
   } catch (error) {
     return res.status(401).json({
       success: false,
-      message: "Invalid or expired token",
+      message: "Invalid or expired access token",
     });
   }
 };

@@ -1,22 +1,33 @@
+
 import { create } from "zustand";
 
 const useAuthStore = create((set) => ({
   user: null,
-  token: null,
-  isAuthenticated: false,
+  accessToken: null,
 
-  setAuth: (user, token) =>
+  isAuthenticated: false,
+  isInitialized: false,
+
+  setAuth: (user, accessToken) =>
     set({
       user,
-      token,
+      accessToken,
       isAuthenticated: true,
+      isInitialized: true,
     }),
 
-  logout: () =>
+  setAccessToken: (accessToken) =>
+    set({ accessToken }),
+
+  setInitialized: () =>
+    set({ isInitialized: true }),
+
+  clearAuth: () =>
     set({
       user: null,
-      token: null,
+      accessToken: null,
       isAuthenticated: false,
+      isInitialized: true,
     }),
 }));
 

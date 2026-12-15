@@ -1,12 +1,18 @@
 import { Navigate, Outlet } from "react-router";
 import useAuthStore from "../store/auth.store";
 
-export default function ProtectedRoute() {
-  const isAuthenticated = useAuthStore(
-    (state) => state.isAuthenticated
-  );
+const ProtectedRoute = () => {
+  const { isAuthenticated, isInitialized } = useAuthStore();
 
-  return isAuthenticated
-    ? <Outlet />
-    : <Navigate to="/login" replace />;
-}
+  if (!isInitialized) {
+    return <div>Restoring session...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
+};
+
+export default ProtectedRoute;
