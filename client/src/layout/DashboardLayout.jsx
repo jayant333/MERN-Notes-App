@@ -1,15 +1,18 @@
 import { Outlet, useNavigate } from "react-router";
 import useAuthStore from "../store/auth.store";
+import { logoutUser } from "../features/auth/services/auth.api";
 
 export default function DashboardLayout() {
   const logout = useAuthStore((state) => state.logout);
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login", { replace: true });
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } finally {
+      navigate("/login", { replace: true });
+    }
   };
-
   return (
     <div className="min-h-screen bg-slate-50">
       <nav className="flex items-center justify-between border-b bg-white px-8 py-4">
